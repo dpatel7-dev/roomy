@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0
+- **roomy works on Windows.** It finds temporary files Windows and apps left behind, browser and app caches
+  (Chrome, Edge, Firefox, Discord, Spotify, VS Code…), npm, pip and NuGet downloads, old installers (.exe, .msi)
+  and node_modules in old projects, and can empty the Recycle Bin. On Windows, things go to roomy's own trash
+  first (in your .roomy folder), so **u** still puts them back. Sizes are added up by roomy itself.
+- How full the disk is comes straight from the system now (quicker, and the same everywhere).
+
 ## 1.1.0
 - **Light or dark, set once for every app:** press **L** in pca (or `pca look light`, `pca look dark`, `pca look auto`). When it's light, roomy uses Shore; when it's dark, Pool.
 

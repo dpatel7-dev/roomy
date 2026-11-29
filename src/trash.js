@@ -60,7 +60,7 @@ function toTrash(items, { onOne = () => {} } = {}) {
     try {
       fs.mkdirSync(tdir, { recursive: true });
       const to = free(tdir, path.basename(p));
-      if (!Look.MAC()) {
+      if (!Look.MAC() && !Look.WIN()) {
         fs.mkdirSync(info, { recursive: true });
         fs.writeFileSync(path.join(info, path.basename(to) + '.trashinfo'), `[Trash Info]\nPath=${encodeURI(p)}\nDeletionDate=${new Date().toISOString().slice(0, 19)}\n`);
       }
@@ -103,6 +103,10 @@ function putBack(id) {
 
 /** Empty the Trash for good. Returns true if it worked. */
 function empty() {
+  if (Look.WIN()) {
+    // the Recycle Bin (Windows does it), then roomy's own trash
+    spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', 'Clear-RecycleBin -Force -ErrorAction SilentlyContinue'], { stdio: 'ignore', timeout: 300000, windowsHide: true });
+  }
   if (Look.MAC()) {
     const r = spawnSync('osascript', ['-e', 'tell application "Finder" to empty trash'], { stdio: 'ignore', timeout: 300000 });
     if (r.status === 0) return true;

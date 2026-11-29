@@ -83,7 +83,7 @@ class App {
     const list = this.ticked();
     if (!list.length) return this.say(this.measuring() ? 'Still measuring: one moment.' : 'Tick something first: Space ticks the one with the arrow.', 'warn');
     const empty = list.find((w) => w.how === 'empty');
-    if (empty) { this.mode = 'confirm'; this.confirm = { kind: 'clean', text: `Emptying the Trash deletes ${size(empty.size)} for good. Go ahead?` }; return this.dirty(); }
+    if (empty) { this.mode = 'confirm'; this.confirm = { kind: 'clean', text: `Emptying ${Look.WIN() ? 'the Recycle Bin and roomy\'s trash' : 'the Trash'} deletes ${size(empty.size)} for good. Go ahead?` }; return this.dirty(); }
     this.doClean();
   }
 
@@ -94,7 +94,7 @@ class App {
     const run = Trash.toTrash(items);
     let emptied = 0;
     const e = list.find((w) => w.how === 'empty');
-    if (e) { if (Trash.empty()) emptied = e.size; else run.skipped.push({ path: 'the Trash', why: "it couldn't be emptied" }); }
+    if (e) { if (Trash.empty()) emptied = e.size; else run.skipped.push({ path: Look.TRASH(), why: "it couldn't be emptied" }); }
     this.result = { run, emptied, total: run.bytes + emptied };
     this.mode = 'done';
     this.react(this.result.total ? 'done' : 'oops');
@@ -107,7 +107,7 @@ class App {
   trashOne(item) {
     if (!Look.safe(item.path)) return this.say("roomy only moves things inside your home folder.", 'warn');
     this.mode = 'confirm';
-    this.confirm = { kind: 'one', item, text: `Move ${item.name} (${size(item.size)}) to the Trash?` };
+    this.confirm = { kind: 'one', item, text: `Move ${item.name} (${size(item.size)}) to ${Look.TRASH()}?` };
     this.dirty();
   }
 
@@ -136,7 +136,7 @@ class App {
         if (c.kind === 'clean') this.doClean();
         else {
           const r = Trash.toTrash([c.item]);
-          if (r.moved.length || r.byFinder.length) { this.say(`Moved ${c.item.name} to the Trash. u puts it back.`, 'ok'); this.react('done'); }
+          if (r.moved.length || r.byFinder.length) { this.say(`Moved ${c.item.name} to ${Look.TRASH()}. u puts it back.`, 'ok'); this.react('done'); }
           else this.say(`Couldn't move it: ${(r.skipped[0] || {}).why || 'unknown'}.`, 'err');
           this.disk = Look.disk();
           this.openDir(this.dir);
@@ -200,7 +200,7 @@ class App {
     const tb = this.tickedBytes();
     if (this.mode === 'done') right.push('');
     else if (this.tab === 'wins') right.push(this.measuring() && !tb ? Th.dim('Looking for space you can get back…') : A.paint(tb ? `The ticked things below give back ${size(tb)}.` : 'Tick what to clear with Space.', { fg: t.paper.fg }) + (this.measuring() ? Th.faint('  (still looking…)') : ''));
-    else right.push(Th.dim('Your biggest folders. Enter looks inside, t moves one to the Trash.'));
+    else right.push(Th.dim(`Your biggest folders. Enter looks inside, t moves one to ${Look.TRASH()}.`));
     const top = [];
     for (let i = 0; i < Math.max(pic.length, 3); i++) top.push('  ' + (pic[i] || ' '.repeat(Shelly.WIDTH)) + '   ' + (i === Math.floor(pic.length / 2) - 1 ? right[0] || '' : i === Math.floor(pic.length / 2) ? right[1] || '' : ''));
     out.push(...top, '');
@@ -265,13 +265,13 @@ class App {
     if (r.total) out.push('  ' + A.paint(`Done! You got back ${size(r.total)}.`, { bold: true, fg: t.ok }));
     else out.push('  ' + A.paint('Nothing was cleared.', { bold: true, fg: t.warn }));
     out.push('');
-    if (r.run.moved.length || r.run.byFinder.length) out.push('  ' + Th.dim(`${r.run.moved.length + r.run.byFinder.length} things went to the Trash. Changed your mind? Press u and they go back.`));
+    if (r.run.moved.length || r.run.byFinder.length) out.push('  ' + Th.dim(`${r.run.moved.length + r.run.byFinder.length} things went to ${Look.TRASH()}. Changed your mind? Press u and they go back.`));
     if (r.emptied) out.push('  ' + Th.dim(`The Trash was emptied (${size(r.emptied)}).`));
     if (r.run.skipped.length) {
       out.push('', '  ' + Th.warn(`${r.run.skipped.length} stayed where ${r.run.skipped.length === 1 ? 'it was' : 'they were'}:`));
       for (const s of r.run.skipped.slice(0, 4)) out.push('    ' + Th.dim(`${A.clip(tilde(s.path), 46)}: ${s.why}`));
     }
-    if (r.run.moved.length || r.run.byFinder.length) out.push('', '  ' + Th.faint('To really free the space, empty the Trash later (roomy can do it too).'));
+    if (r.run.moved.length || r.run.byFinder.length) out.push('', '  ' + Th.faint(`To really free the space, empty ${Look.TRASH()} later (roomy can do it too).`));
     return out;
   }
 
@@ -282,9 +282,9 @@ class App {
     if (this.mode === 'done') return Th.dim('Press Enter to close roomy.');
     if (this.tab === 'wins') {
       const b = this.tickedBytes();
-      return b ? A.paint(`Press Enter to clear ${size(b)}.`, { bold: true, fg: t.paper.fg }) + Th.dim(W > 90 ? '  Things go to the Trash first, and u puts them back.' : '  u puts it back.') : Th.dim('Only clears things that come back by themselves, or that you threw away.');
+      return b ? A.paint(`Press Enter to clear ${size(b)}.`, { bold: true, fg: t.paper.fg }) + Th.dim(W > 90 ? `  Things go to ${Look.TRASH()} first, and u puts them back.` : '  u puts it back.') : Th.dim('Only clears things that come back by themselves, or that you threw away.');
     }
-    return Th.dim('roomy only touches things inside your home folder, and only moves them to the Trash.');
+    return Th.dim(`roomy only touches things inside your home folder, and only moves them to ${Look.TRASH()}.`);
   }
 
   keyBar(W) {
@@ -293,7 +293,7 @@ class App {
     if (this.mode === 'confirm') keys = [['y', 'yes', true], ['n', 'no']];
     else if (this.mode === 'done') keys = [['enter', 'all done', true], ['u', 'put it all back'], ['b', 'back']];
     else if (this.tab === 'wins') { const b = this.tickedBytes(); keys = [...(b ? [['enter', `clear ${size(b)}`, true]] : []), ['space', 'tick'], ['↑↓', 'choose'], ['→', 'biggest folders'], ['u', 'put back'], ['q', 'quit']]; }
-    else keys = [['enter', 'look inside', true], ['←', 'back'], ['t', 'to the Trash'], ['o', 'show in Finder'], ['tab', 'easy wins'], ['q', 'quit']];
+    else keys = [['enter', 'look inside', true], ['←', 'back'], ['t', 'to ' + Look.TRASH()], ['o', Look.SHOW_IN()], ['tab', 'easy wins'], ['q', 'quit']];
     const chip = ([key, label, main]) => (main ? A.paint(` ${key} `, { bg: t.coral, fg: t.paper.bg, bold: true }) + ' ' + A.paint(label, { bold: true }) : A.paint(key, { fg: t.sand }) + ' ' + Th.dim(label));
     let parts = keys.map(chip);
     while (parts.length > 1 && A.vwidth(' ' + parts.join('   ')) > W) parts = parts.slice(0, -1);

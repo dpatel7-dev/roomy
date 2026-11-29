@@ -85,3 +85,35 @@ test('emptying the Trash', async () => {
   assert.ok(Trash.empty());
   assert.deepStrictEqual(fs.readdirSync(Look.trashDir()), []);
 });
+
+test('on Windows: temporary files, app caches, its own trash, and everything goes back', async () => {
+  process.env.ROOMY_OS = 'win32';
+  try {
+    put('AppData/Local/Temp/left-behind/x.tmp', 40000, 5);
+    put('AppData/Local/Temp/just-now.tmp', 40000);
+    put('AppData/Local/Google/Chrome/User Data/Default/Cache/data_1', 90000);
+    put('AppData/Local/npm-cache/_cacache/a', 50000);
+    put('Downloads/old-setup.exe', 70000, 60);
+    fs.utimesSync(path.join(H, 'AppData/Local/Temp/left-behind'), new Date(Date.now() - 5 * 864e5), new Date(Date.now() - 5 * 864e5));
+    const wins = Look.wins();
+    const by = Object.fromEntries(wins.map((w) => [w.id, w]));
+    assert.ok(by.temp.paths.some((p) => p.endsWith('left-behind')));
+    assert.ok(!by.temp.paths.some((p) => p.endsWith('just-now.tmp')), 'new temporary files are left alone');
+    assert.ok(by.caches.paths.some((p) => p.endsWith(path.join('Default', 'Cache'))));
+    assert.ok(by.packages.paths.some((p) => p.endsWith('_cacache')));
+    assert.ok(by.installers.paths.some((p) => p.endsWith('old-setup.exe')));
+    assert.match(by.trash.name, /Recycle Bin/);
+    assert.ok(!('xcode' in by));
+    // sizes, added up without du
+    const s = await Look.sizes([path.join(H, 'AppData/Local/Google')]);
+    assert.strictEqual(s.get(path.join(H, 'AppData/Local/Google')), 90000);
+    // into roomy's own trash, and back
+    const run = Trash.toTrash(by.caches.paths.map((p) => ({ path: p, size: 1 })));
+    assert.ok(run.moved.length >= 1);
+    assert.ok(run.moved.every((m) => m.to.startsWith(Look.trashDir())));
+    assert.ok(Look.trashDir().includes(path.join('.roomy', 'Trash')));
+    Trash.putBack();
+    assert.ok(fs.existsSync(path.join(H, 'AppData/Local/Google/Chrome/User Data/Default/Cache/data_1')));
+    assert.strictEqual(Look.TRASH(), "roomy's trash");
+  } finally { process.env.ROOMY_OS = 'linux'; }
+});

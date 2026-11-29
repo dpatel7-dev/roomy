@@ -29,6 +29,12 @@ On a Mac, open **Terminal** (press Command + Space, type `Terminal`, press Enter
 curl -fsSL https://djp7.pythonanywhere.com/roomy/install.sh | sh
 ```
 
+On Windows, open **PowerShell** (press the Windows key, type `PowerShell`, press Enter), paste this, and press Enter:
+
+```powershell
+irm https://djp7.pythonanywhere.com/roomy/install.ps1 | iex
+```
+
 Or open **Project CLI Access** (`pca`) and pick Shelly's card.
 
 ## Use it
@@ -59,4 +65,8 @@ clear back.
 | Empty the Trash | the only thing that can't be undone, so it's never ticked for you and roomy asks first |
 
 roomy only looks inside your home folder, never follows links, and never deletes anything except
-when you choose to empty the Trash. It works on Macs and Linux.
+when you choose to empty the Trash. It works on Macs, Windows and Linux.
+
+On Windows the list also has **Temporary files** (more than a day old) and the browser and app caches
+Windows keeps under AppData, and the last row empties the **Recycle Bin**. Things go to roomy's own trash
+first (in your `.roomy` folder), so **u** puts them back there too.

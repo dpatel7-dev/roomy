@@ -40,9 +40,6 @@ async function check() {
 async function main(argv) {
   const [cmd, ...rest] = argv;
   const life = require('./life')({ name: 'roomy', cmd: 'roomy', repo: 'dpatel7-dev/roomy', home: Trash.home });
-  if (process.platform === 'win32' && !['--version', '-v', 'version', 'help', '--help', '-h', 'update', 'uninstall'].includes(cmd)) {
-    throw new Error("roomy works on Macs and Linux for now. On Windows, open Settings > System > Storage and turn on Storage Sense.");
-  }
   switch (cmd) {
     case '--version': case '-v': case 'version': say(`roomy ${pkg.version}`); return;
     case 'help': case '--help': case '-h': say(HELP); return;
