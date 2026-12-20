@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.2.1
+- Windows: uninstalling finishes even when it has its own copy of Node (Windows won't delete a program while it runs, so the last of it goes a moment after).
+
 ## 1.2.0
 - **roomy works on Windows.** It finds temporary files Windows and apps left behind, browser and app caches
   (Chrome, Edge, Firefox, Discord, Spotify, VS Code…), npm, pip and NuGet downloads, old installers (.exe, .msi)
