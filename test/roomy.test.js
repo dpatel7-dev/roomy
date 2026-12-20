@@ -17,6 +17,7 @@ process.env.ROOMY_OS = 'linux';
 const Look = require('../src/look');
 const Trash = require('../src/trash');
 
+const slash = (p) => p.split(path.sep).join('/'); // (the same paths on Windows, with / to compare)
 const put = (rel, bytes, daysOld = 0) => {
   const p = path.join(H, rel);
   fs.mkdirSync(path.dirname(p), { recursive: true });
@@ -42,8 +43,8 @@ test('finds the easy wins, and nothing it should leave alone', async () => {
   const by = Object.fromEntries(wins.map((w) => [w.id, w]));
   assert.deepStrictEqual(by.installers.items.map((x) => path.basename(x.path)), ['old-setup.dmg'], 'only old installers');
   assert.deepStrictEqual(by.caches.items.map((x) => path.basename(x.path)), ['thumbnails'], 'pip is counted with package downloads, links are skipped');
-  assert.ok(by.packages.items.some((x) => x.path.endsWith('.cache/pip')));
-  assert.deepStrictEqual(by.node.items.map((x) => path.relative(H, x.path)), ['code/old/node_modules'], 'only old projects');
+  assert.ok(by.packages.items.some((x) => slash(x.path).endsWith('.cache/pip')));
+  assert.deepStrictEqual(by.node.items.map((x) => slash(path.relative(H, x.path))), ['code/old/node_modules'], 'only old projects');
   assert.strictEqual(wins[wins.length - 1].id, 'trash', 'emptying the Trash comes last');
   assert.strictEqual(by.trash.on, false, 'and is never ticked for you');
 });
